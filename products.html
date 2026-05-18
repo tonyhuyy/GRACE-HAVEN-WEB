@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Products - GRACE HAVEN STUDIO</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-header">
+    <div class="container">
+      <h1>Our Products</h1>
+      <div class="breadcrumb-nav"><a href="index.html">Home</a><span>/</span> Products</div>
+    </div>
+  </section>
+
+  <section class="pb-5">
+    <div class="container">
+      <!-- Filter Bar -->
+      <div class="d-flex justify-content-between align-items-center flex-wrap mb-4 gap-3">
+        <div>
+          <span class="text-muted" id="product-count"></span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <label for="sort-select" class="mb-0 text-muted small">Sort by:</label>
+          <select id="sort-select" class="form-control-custom" style="width:auto;padding:8px 12px;">
+            <option value="default">Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="name-asc">Name: A-Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row g-4" id="product-grid"></div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    injectLayout('products');
+
+    function renderGrid(list) {
+      const wrap = document.getElementById('product-grid');
+      document.getElementById('product-count').textContent = `Showing ${list.length} products`;
+      if (!list.length) {
+        wrap.innerHTML = '<div class="col-12 text-center py-5 text-muted">No products found.</div>';
+        return;
+      }
+      wrap.innerHTML = list.map(p => `
+        <div class="col-lg-4 col-md-6">
+          <article class="product-card">
+            <a href="product-detail.html?id=${p.id}" class="d-block product-thumb">
+              <span class="product-badge">SALE</span>
+              <img src="${p.images[0]}" alt="${p.name}" loading="lazy" />
+            </a>
+            <div class="product-info">
+              <div class="product-cat">${p.category}</div>
+              <h3 class="product-name"><a href="product-detail.html?id=${p.id}">${p.name}</a></h3>
+              <div class="d-flex align-items-center mb-2" style="font-size:13px;">
+                <span style="color:#f59e0b;">${'★'.repeat(Math.round(p.rating))}${'☆'.repeat(5-Math.round(p.rating))}</span>
+                <span class="text-muted ms-2">(${p.reviews})</span>
+              </div>
+              <div class="product-price">
+                <span class="price-now">${formatCurrency(p.price)}</span>
+                <span class="price-old">${formatCurrency(p.oldPrice)}</span>
+              </div>
+              <div class="product-actions d-flex gap-2">
+                <a href="product-detail.html?id=${p.id}" class="btn btn-outline-dark-custom flex-grow-1" style="padding:10px 16px;font-size:12px;">View</a>
+                <button class="btn-add-cart" style="flex-grow:1;" onclick="quickAdd(${p.id})"><i class="bi bi-bag-plus"></i> Add</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      `).join('');
+    }
+
+    function quickAdd(id) {
+      const p = getProduct(id);
+      if (!p) return;
+      addToCart({
+        id: p.id,
+        name: p.name,
+        price: p.price,
+        image: p.images[0],
+        color: p.colorNames[0],
+        colorIndex: 0,
+        size: p.sizes[Math.min(1, p.sizes.length - 1)],
+        qty: 1
+      });
+    }
+
+    function sortProducts(mode) {
+      const list = [...PRODUCTS];
+      if (mode === 'price-asc') list.sort((a,b)=>a.price-b.price);
+      else if (mode === 'price-desc') list.sort((a,b)=>b.price-a.price);
+      else if (mode === 'name-asc') list.sort((a,b)=>a.name.localeCompare(b.name));
+      return list;
+    }
+
+    document.getElementById('sort-select').addEventListener('change', e => {
+      renderGrid(sortProducts(e.target.value));
+    });
+
+    renderGrid(PRODUCTS);
+  </script>
+</body>
+</html>

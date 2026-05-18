@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Detail - GRACE HAVEN STUDIO</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="pt-4 pb-5">
+    <div class="container">
+      <nav style="font-size:13px;" class="mb-4">
+        <a href="index.html" class="text-muted">Home</a>
+        <span class="text-muted mx-2">/</span>
+        <a href="products.html" class="text-muted">Products</a>
+        <span class="text-muted mx-2">/</span>
+        <span id="bc-name"></span>
+      </nav>
+
+      <div id="pd-wrap"></div>
+
+      <!-- Related products -->
+      <div class="mt-5 pt-5 border-top">
+        <div class="section-title">
+          <span class="eyebrow">You may also like</span>
+          <h2>Related Products</h2>
+        </div>
+        <div class="row g-4" id="related-products"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    injectLayout('products');
+
+    const id = Number(getQuery('id') || 1);
+    let product = getProduct(id) || PRODUCTS[0];
+    let activeColorIdx = 0;
+    let activeSizeIdx = product.sizes.length > 1 ? 1 : 0;
+    let qty = 1;
+
+    document.getElementById('bc-name').textContent = product.name;
+    document.title = `${product.name} - GRACE HAVEN STUDIO`;
+
+    function renderDetail() {
+      const p = product;
+      const savePct = Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
+      const wrap = document.getElementById('pd-wrap');
+      wrap.innerHTML = `
+        <div class="row g-5">
+          <div class="col-lg-6 pd-gallery">
+            <div class="main-img-wrap">
+              <img id="pd-main-img" src="${p.images[activeColorIdx]}" alt="${p.name}" />
+            </div>
+            <div class="pd-thumbs">
+              ${p.images.map((img, i) => `
+                <div class="pd-thumb ${i===activeColorIdx?'active':''}" onclick="selectColor(${i})">
+                  <img src="${img}" alt="${p.colorNames[i] || 'variant'} ${i+1}" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="col-lg-6 pd-info">
+            <div class="pd-cat">${p.category}</div>
+            <h1>${p.name}</h1>
+            <div class="pd-rating">
+              ${'★'.repeat(Math.round(p.rating))}${'☆'.repeat(5-Math.round(p.rating))}
+              <span>${p.rating} / 5 — ${p.reviews} reviews</span>
+            </div>
+            <div class="pd-price">
+              <span class="now">${formatCurrency(p.price)}</span>
+              <span class="old">${formatCurrency(p.oldPrice)}</span>
+              <span class="save">Save ${savePct}%</span>
+            </div>
+            <p class="pd-desc">${p.description}</p>
+
+            <div class="variant-section">
+              <label class="variant-label">Color: <span id="active-color-name">${p.colorNames[activeColorIdx] || ''}</span></label>
+              <div class="color-list">
+                ${p.images.map((img, i) => `
+                  <button class="color-opt ${i===activeColorIdx?'active':''}" onclick="selectColor(${i})" title="${p.colorNames[i] || 'Color '+(i+1)}" aria-label="${p.colorNames[i] || 'Color '+(i+1)}">
+                    <img src="${img}" alt="${p.colorNames[i] || ''}" />
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="variant-section">
+              <label class="variant-label">Size: <span id="active-size-name">${p.sizes[activeSizeIdx]}</span></label>
+              <div class="size-list">
+                ${p.sizes.map((s, i) => `
+                  <button class="size-opt ${i===activeSizeIdx?'active':''}" onclick="selectSize(${i})">${s}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="qty-row">
+              <label class="variant-label" style="margin:0;">Quantity:</label>
+              <div class="qty-box">
+                <button type="button" onclick="changeQty(-1)" aria-label="Decrease">−</button>
+                <input id="qty-input" type="text" value="1" inputmode="numeric" onchange="setQty(this.value)" />
+                <button type="button" onclick="changeQty(1)" aria-label="Increase">+</button>
+              </div>
+            </div>
+
+            <div class="pd-actions">
+              <button class="btn btn-dark-custom" onclick="addCurrentToCart()"><i class="bi bi-bag-plus"></i> Add to Cart</button>
+              <button class="btn btn-primary-custom" onclick="buyNow()"><i class="bi bi-lightning-charge-fill"></i> Buy Now</button>
+            </div>
+
+            <ul class="list-unstyled mb-4" style="font-size:14px;">
+              ${p.features.map(f => `<li class="mb-1"><i class="bi bi-check2-circle" style="color: var(--secondary);"></i> ${f}</li>`).join('')}
+            </ul>
+
+            <div class="pd-meta">
+              <div><b>Category:</b> ${p.category}</div>
+              <div><b>Availability:</b> <span style="color: var(--success); font-weight:600;">In Stock</span></div>
+              <div><b>SKU:</b> GHS-${String(p.id).padStart(4,'0')}-${(p.colorNames[activeColorIdx]||'CLR').substring(0,2).toUpperCase()}</div>
+              <div><b>Free Shipping:</b> On US orders over $75</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description Tabs -->
+        <div class="mt-5 pt-4">
+          <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-desc">Description</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-ship">Shipping</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-returns">Returns</button></li>
+          </ul>
+          <div class="tab-content py-4" style="font-size:15px; line-height:1.8; color:#444;">
+            <div class="tab-pane fade show active" id="tab-desc">
+              <p>${p.description}</p>
+              <p>Crafted with care for the modern active man, this piece offers premium materials, thoughtful construction, and a contemporary fit that performs across workouts and everyday wear.</p>
+              <h5 class="mt-4">Key Features</h5>
+              <ul>${p.features.map(f => `<li>${f}</li>`).join('')}</ul>
+            </div>
+            <div class="tab-pane fade" id="tab-ship">
+              <p>Orders are processed within <strong>1-3 business days</strong>. Standard shipping takes 5-7 business days. Expedited shipping options are available at checkout. Free shipping on US orders over $75.</p>
+            </div>
+            <div class="tab-pane fade" id="tab-returns">
+              <p>You may return items within <strong>30 days</strong> of receipt. Items must be unworn, in original packaging, with tags attached. Refunds processed within 30 days after we receive your return.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectColor(i) {
+      activeColorIdx = i;
+      document.getElementById('pd-main-img').src = product.images[i];
+      document.querySelectorAll('.color-opt').forEach((el, idx) => el.classList.toggle('active', idx === i));
+      document.querySelectorAll('.pd-thumb').forEach((el, idx) => el.classList.toggle('active', idx === i));
+      const nameEl = document.getElementById('active-color-name');
+      if (nameEl) nameEl.textContent = product.colorNames[i] || '';
+      // refresh SKU
+      const skuLine = document.querySelector('.pd-meta');
+      if (skuLine) {
+        const skuMatch = skuLine.querySelectorAll('div');
+        skuMatch.forEach(d => {
+          if (d.innerHTML.startsWith('<b>SKU')) {
+            d.innerHTML = `<b>SKU:</b> GHS-${String(product.id).padStart(4,'0')}-${(product.colorNames[i]||'CLR').substring(0,2).toUpperCase()}`;
+          }
+        });
+      }
+    }
+
+    function selectSize(i) {
+      activeSizeIdx = i;
+      document.querySelectorAll('.size-opt').forEach((el, idx) => el.classList.toggle('active', idx === i));
+      const nameEl = document.getElementById('active-size-name');
+      if (nameEl) nameEl.textContent = product.sizes[i];
+    }
+
+    function changeQty(delta) {
+      qty = Math.max(1, Math.min(99, qty + delta));
+      document.getElementById('qty-input').value = qty;
+    }
+    function setQty(v) {
+      v = parseInt(v, 10);
+      if (isNaN(v) || v < 1) v = 1;
+      if (v > 99) v = 99;
+      qty = v;
+      document.getElementById('qty-input').value = qty;
+    }
+
+    function addCurrentToCart() {
+      addToCart({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.images[activeColorIdx],
+        color: product.colorNames[activeColorIdx],
+        colorIndex: activeColorIdx,
+        size: product.sizes[activeSizeIdx],
+        qty: qty
+      });
+    }
+
+    function buyNow() {
+      addCurrentToCart();
+      setTimeout(() => { window.location.href = 'cart.html'; }, 500);
+    }
+
+    function renderRelated() {
+      const wrap = document.getElementById('related-products');
+      const list = PRODUCTS.filter(p => p.id !== product.id).slice(0, 3);
+      wrap.innerHTML = list.map(p => `
+        <div class="col-lg-4 col-md-6">
+          <article class="product-card">
+            <a href="product-detail.html?id=${p.id}" class="d-block product-thumb">
+              <span class="product-badge">SALE</span>
+              <img src="${p.images[0]}" alt="${p.name}" loading="lazy" />
+            </a>
+            <div class="product-info">
+              <div class="product-cat">${p.category}</div>
+              <h3 class="product-name"><a href="product-detail.html?id=${p.id}">${p.name}</a></h3>
+              <div class="product-price">
+                <span class="price-now">${formatCurrency(p.price)}</span>
+                <span class="price-old">${formatCurrency(p.oldPrice)}</span>
+              </div>
+              <div class="product-actions">
+                <a href="product-detail.html?id=${p.id}" class="btn btn-outline-dark-custom w-100" style="padding:10px;font-size:12px;">View Details</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      `).join('');
+    }
+
+    renderDetail();
+    renderRelated();
+  </script>
+</body>
+</html>
