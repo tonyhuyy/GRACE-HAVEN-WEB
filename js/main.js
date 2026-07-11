@@ -8,8 +8,8 @@ const SITE_INFO = {
   brand: "GRACE HAVEN <span>STUDIO</span>",
   legalName: "GRACE HAVEN STUDIO LLC",
   email: "contact@gracehavenstudio.com",
-  phone: "+1 575-366-6632",
-  phoneRaw: "+15753666632",
+  phone: "+1 307-461-5680",
+  phoneRaw: "+13074615680",
   address: "30 N Gould St Ste N, Sheridan, WY 82801, United States",
   hours: "Mon - Fri: 9 AM - 5 PM",
   domain: "gracehavenstudio.com"
